@@ -1,0 +1,15 @@
+HANDWRITTEN SHIFT TURNOVER LOG (OCR TRANSCRIPT)
+Document ID: LOG-718A-01
+Part Number: 718-A
+Revision: C
+Material: Inconel 718 (AMS 5662)
+Machine: Okuma Genos M560-V (Cell 04)
+Operation: OP20/OP25 Inconel Fuel Manifold
+Author: S. Okafor (3rd Shift Machinist)
+Date: 2026-03-01
+Actual Run Time: 50.5 min
+
+SHIFT HANDOVER NOTES:
+Ran 8 manifolds on Rev C (SS-718A-02). Ceramic T02 at 720 SFM / 33 IPM cut clean like butter with air blast only — cut 13 min off old Rev B cycle!
+Heads up for 1st shift: refractometer read 6.5% Brix at 02:00 AM and T08 cross-port drill started squealing immediately. Topped up Blaser Synergy 735 to 9.5% Brix and drill load dropped 18%.
+DO NOT run Inconel 718 below 9% coolant concentration on T05/T08. Also T14 lollipop deburr completely eliminated manual bench deburring.

@@ -1,0 +1,17 @@
+HANDWRITTEN SHIFT TURNOVER LOG (OCR TRANSCRIPT)
+Document ID: LOG-402B-01
+Part Number: 402-B
+Revision: B
+Material: Ti-6Al-4V Grade 5 Titanium
+Machine: Haas UMC-750 (Cell 02)
+Operation: OP20 Spool Bore Finish
+Author: Marcus Vega (2nd Shift Lead)
+Date: 2026-02-08
+Actual Run Time: 40.0 min
+
+SHIFT HANDOVER NOTES:
+Started lot L26-0912 on Cell 02. First piece came off warm with 0.0004" taper near bottom of pocket because night crew accidentally bumped speed override to 125% (206 SFM).
+Dropped spindle override back to 100% (165 SFM, 1260 RPM, 15.8 IPM) and verified shrink-fit T04 runout < 0.0002" TIR.
+Taper disappeared immediately — next 11 parts held within ±0.00015" on the 1.1250" bore!
+Also note: DO NOT use ER32 collet chuck on T04 for titanium 402-B; stick strictly to the Haimer shrink-fit holder listed on SS-402B-02.
+Tool T04 lasted 31 parts cleanly before wear offset hit +0.0006".

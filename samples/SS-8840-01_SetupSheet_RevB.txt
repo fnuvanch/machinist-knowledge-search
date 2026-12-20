@@ -1,0 +1,24 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET
+Document ID: SS-8840-01
+Part Number: IMP-8840
+Revision: B
+Part Name: 5-Axis Cryogenic Impeller
+Material: 17-4PH Stainless Steel (H900 Condition, 40 HRC)
+Machine: DMG MORI DMU 50 3rd Gen (Cell 01)
+Operation: OP30 5-Axis Blade Rough & Swarf Finish
+Author: Priya Nair (Aero Eng)
+Date: 2025-10-18
+Planned Cycle Time: 88.0 min
+Actual Run Time: 92.0 min
+Setup Time: 110 min
+
+FIXTURING:
+Zero-point Erowa ITS 148 chuck on C-axis rotary table; center bore mandrel pull-down bolt torqued to 45 ft-lbs.
+
+TOOLING & FEEDS / SPEEDS:
+- T03 | 3/8" 5-Flute Bullnose Carbide End Mill (0.060" CR, AlTiN) | Rough Hub & Channels | 260 SFM | 2650 RPM | 26.5 IPM | 0.0020 IPT | DOC 0.080" | Flood Coolant 10%
+- T12 | 1/4" 4-Flute Tapered Ballnose Carbide (3° Taper, AlTiCrN, Shrink-Fit) | Finish Splitter & Main Blades | 240 SFM | 3650 RPM | 22.0 IPM | 0.0015 IPT | Stepover 10% (0.012") | High-Pressure Flood
+- T16 | 1/8" 4-Flute Ballnose Carbide | Leading-Edge Blend R0.015" | 210 SFM | 6400 RPM | 19.2 IPM | 0.00075 IPT | Stepover 0.005" | Flood Coolant
+
+SHOP NOTES:
+Keep T12 strictly at 3,650 RPM (240 SFM). Running above 4,000 RPM excites thin splitter blade resonance at 0.032" wall thickness.

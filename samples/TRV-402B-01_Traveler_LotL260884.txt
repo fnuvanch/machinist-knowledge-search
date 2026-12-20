@@ -1,0 +1,24 @@
+SHOP FLOOR ROUTER / TRAVELER — SCANNED OCR CAPTURE
+Document ID: TRV-402B-01
+Work Order: WO-2026-3890
+Lot Number: L26-0884
+Part Number: 402-B
+Revision: B
+Material: Ti-6Al-4V Grade 5 Titanium (Heat #TI-99412)
+Machine: Haas UMC-750 (Cell 02)
+Operation: OP10 / OP20 / OP30 Complete
+Author: QA Inspector T. Brooks
+Date: 2026-01-22
+Planned Cycle Time: 38.0 min
+Actual Run Time: 41.5 min
+Setup Time: 60 min
+Good Qty: 18
+Scrap Qty: 0
+
+ROUTING SIGN-OFF:
+- OP10 Saw & Prep Dovetail: 8.5 min/pc actual (Planned 8.0 min) — Operator: J. Morales — PASS
+- OP20 Main Pocket & Spool Bore (ref SS-402B-02): 41.5 min/pc actual (Planned 38.0 min; +3.5 min due to in-process probe check every 3rd part) — Operator: M. Vega — PASS
+- OP30 CMM Final Inspection: All 18 pcs passed spool bore 1.1250" ±0.0005" (Cpk 1.72) and surface finish 14-17 Ra.
+
+TRAVELER ANNOTATIONS (HANDWRITTEN MARGIN NOTE):
+"Ran T04 at 165 SFM / 15.8 IPM per SS-402B-02. Zero chatter. Added 2-min mid-cycle chip flush pause on deep gallery."

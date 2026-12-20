@@ -1,0 +1,15 @@
+HANDWRITTEN SHIFT TURNOVER LOG (OCR TRANSCRIPT)
+Document ID: LOG-8840-01
+Part Number: IMP-8840
+Revision: B
+Material: 17-4PH Stainless Steel (H900)
+Machine: DMG MORI DMU 50 3rd Gen (Cell 01)
+Operation: OP30 Blade Finish
+Author: Carlos Mendez (2nd Shift 5-Axis Lead)
+Date: 2026-01-09
+Actual Run Time: 91.0 min
+
+SHIFT HANDOVER NOTES:
+On IMP-8840 first piece, the CAM post had T12 tapered ballnose programmed at 4,200 RPM (275 SFM) — caused nasty singing chatter halfway down the thin 0.032" splitter blades.
+Dialed spindle speed down to 3,650 RPM (240 SFM) and 22 IPM with 10% stepover, plus packed modeling clay/wax damping compound in finished adjacent channels during final spring pass.
+Result: mirror finish (12 Ra) with zero chatter marks! Updated SS-8840-01 with 3,650 RPM sweet spot.

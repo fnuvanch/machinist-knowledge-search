@@ -1,0 +1,25 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET (NEW RELEASE)
+Document ID: SS-402B-03
+Part Number: 402-B
+Revision: C
+Part Name: Titanium Hydraulic Actuator Block
+Material: Ti-6Al-4V Grade 5 Titanium
+Machine: Haas UMC-750 (Cell 02)
+Operation: OP20 Main Pocket, Enlarged R0.188 Fillet & Spool Bore (Rev C)
+Author: Elena Rostova, PE
+Date: 2026-03-18
+Planned Cycle Time: 37.0 min
+Actual Run Time: 37.5 min
+Setup Time: 55 min
+
+REVISION C CHANGES (ECN-2026-0412):
+Increased internal pocket corner fillet from R0.125" to R0.188" to eliminate fatigue stress riser.
+Switched T04 finish tool to 3/8" 5-Flute AlTiN Variable-Helix with 0.060" corner radius and tightened spool bore concentricity to 0.0003" TIR.
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | 5/8" 5-Flute Variable-Helix AlTiN Carbide End Mill | HEM Trochoidal Rough Pocket | 190 SFM | 1160 RPM | 17.4 IPM | 0.0030 IPT | DOC 0.650" / RDOC 0.050" | 1000 PSI TSC Coolant
+- T04 | 3/8" 5-Flute AlTiN End Mill (0.060" CR, Shrink-Fit) | Finish R0.188 Corner Fillets & Pocket | 170 SFM | 1730 RPM | 19.0 IPM | 0.0022 IPT | DOC 0.025" | 1000 PSI TSC Coolant
+- T07 | 1.1250" Micro-Adjustable Precision Boring Head | Final Spool Bore 0.0003" TIR | 150 SFM | 510 RPM | 2.6 IPM | 0.0050 IPR | DOC 0.006" | 1000 PSI TSC Coolant
+
+SHOP NOTES:
+Validated on 3 first-article titanium blocks. 37.5 min actual cycle time, 14 Ra finish, zero chatter.

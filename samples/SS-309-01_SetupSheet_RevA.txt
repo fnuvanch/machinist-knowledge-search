@@ -1,0 +1,21 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET
+Document ID: SS-309-01
+Part Number: VLV-309
+Revision: A
+Part Name: Subsea Check Valve Body
+Material: Duplex 2205 Stainless Steel (UNS S32205)
+Machine: Okuma Genos M560-V (Cell 04)
+Operation: OP10 Valve Seat Bore, Deep Gallery & 1/2-14 NPT Thread
+Author: Priya Nair (Aero Eng)
+Date: 2025-12-03
+Planned Cycle Time: 32.0 min
+Actual Run Time: 34.0 min
+Setup Time: 50 min
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | 5/8" 5-Flute TiAlSiN Carbide End Mill | Face & Seat Counterbore | 140 SFM | 855 RPM | 10.7 IPM | 0.0025 IPT | DOC 0.080" | Heavy-Duty Sulfurized Flood Coolant
+- T06 | 0.703" Carbide Parabolic Drill (5xD Coolant-Thru) | Pre-Drill 1/2-14 NPT Port | 115 SFM | 625 RPM | 3.1 IPM | 0.0050 IPR | Peck 0.120" | 1000 PSI TSC
+- T12 | 1/2-14 NPT Steam-Oxide Spiral-Flute Tap (OSG EXOPRO) | Rigid Tap NPT Port | 25 SFM | 115 RPM | 8.2 IPM | 0.0714 IPR | Pitch 14 TPI | Neat Tapping Oil + Flood
+
+SHOP NOTES:
+Duplex 2205 work-hardens rapidly if feed dwells. Maintain continuous positive chip load (minimum 0.0025 IPT on T01) and NEVER let drill dwell at bottom of peck retract.

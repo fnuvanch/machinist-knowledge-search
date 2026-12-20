@@ -1,0 +1,28 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET
+Document ID: SS-402B-02
+Part Number: 402-B
+Revision: B
+Part Name: Titanium Hydraulic Actuator Block
+Material: Ti-6Al-4V Grade 5 Titanium
+Machine: Haas UMC-750 (Cell 02)
+Operation: OP20 Main Pocket & Spool Bore (Production Proven)
+Author: Elena Rostova / Marcus Vega (1st Shift)
+Date: 2025-11-04
+Planned Cycle Time: 38.0 min
+Actual Run Time: 39.5 min
+Setup Time: 55 min
+
+FIXTURING & DATUM:
+Lang Makro-Grip 5-axis self-centering vise, 5mm dovetail grip, torque 65 ft-lbs.
+G54 probed on Datum-A face and Datum-B pilot bore (Renishaw OMP40-2).
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | 5/8" 5-Flute Variable-Helix AlTiN Carbide End Mill (Harvey/Helical) | HEM Trochoidal Rough Pocket | 185 SFM | 1130 RPM | 17.0 IPM | 0.0030 IPT | DOC 0.650" / RDOC 0.050" | 1000 PSI TSC High-Pressure Coolant
+- T04 | 1/2" 5-Flute Variable-Pitch AlTiN Carbide End Mill (Shrink-Fit Holder) | Finish Pocket Walls & Spool Bore | 165 SFM | 1260 RPM | 15.8 IPM | 0.0025 IPT | DOC 0.025" | 1000 PSI TSC Coolant
+- T07 | 1.1250" Micro-Adjustable Precision Boring Head (CCMT21.51 TiAlN) | Final Spool Bore ±0.0005" | 150 SFM | 510 RPM | 2.6 IPM | 0.0050 IPR | DOC 0.008" | 1000 PSI TSC Coolant
+- T11 | 3/8" 4-Flute Carbide Chamfer Mill | Deburr & Port Chamfers | 200 SFM | 2040 RPM | 16.3 IPM | 0.0020 IPT | DOC 0.030" | Flood Coolant
+
+VERIFIED BEST PRACTICES:
+165 SFM / 1260 RPM / 15.8 IPM (0.0025 IPT) on T04 with shrink-fit holder completely eliminated wall chatter and achieved 16 Ra surface finish.
+Mandatory 1000 PSI Through-Spindle Coolant (TSC) at 8-9% concentration to prevent titanium work hardening and chip re-welding.
+Tool life on T04 validated at 30-32 parts per edge; change T04 proactively at 28 parts.

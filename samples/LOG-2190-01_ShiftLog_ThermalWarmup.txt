@@ -1,0 +1,15 @@
+HANDWRITTEN SHIFT TURNOVER LOG (OCR TRANSCRIPT)
+Document ID: LOG-2190-01
+Part Number: SFT-2190
+Revision: D
+Material: 4140 Pre-Hardened Steel (28-32 HRC)
+Machine: Mazak Integrex i-200S (Cell 05)
+Operation: OP20 Bearing Journal Finish
+Author: Ray Delgado (1st Shift Turning Lead)
+Date: 2026-03-09
+Actual Run Time: 19.2 min
+
+SHIFT HANDOVER NOTES:
+Monday morning 06:00 AM startup: shop floor was 64 deg F. Skipped half of warmup on setup bar and saw X-axis drift +0.00035" over first 3 parts!
+Let O9001 run the full 20 minutes until headstock temp stabilized at 82 deg F, re-zeroed T03 wear offset, and held 0.0001" repeatability all shift.
+Never skip the 20-min warmup macro on SFT-2190 Rev D.

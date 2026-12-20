@@ -1,0 +1,21 @@
+ACME PRECISION AEROSPACE — LEGACY CNC SETUP SHEET
+Document ID: SS-2190-01
+Part Number: SFT-2190
+Revision: C
+Part Name: Precision Servo Spindle Shaft
+Material: 4140 Pre-Hardened Steel (28-32 HRC)
+Machine: Mazak Integrex i-200S (Cell 05)
+Operation: OP10/OP20 Turn Journals & Mill Keyway
+Author: R. Kowalski
+Date: 2025-04-02
+Planned Cycle Time: 16.5 min
+Actual Run Time: 17.8 min
+Setup Time: 45 min
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | CNMG432-PM Carbide Turning Insert (Grade 4325) | OD Rough Turn | 580 SFM | 1480 RPM | 0.012 IPR | DOC 0.100" | Flood Coolant
+- T03 | VNMG331-PF Cermet Finish Insert | Finish Bearing Journals | 680 SFM | 1730 RPM | 0.004 IPR | DOC 0.012" | Flood Coolant
+- T10 | 3/8" 4-Flute Carbide End Mill (Live Tooling) | Mill Drive Keyway | 320 SFM | 3260 RPM | 18.0 IPM | 0.0014 IPT | DOC 0.060" | Flood Coolant
+
+NOTES:
+Ran between collet chuck and live tailstock center without steady rest. Adequate for Rev C ±0.0005" journal tolerance, but NOT capable of Rev D ±0.0002" cylindricity. Superseded by SS-2190-02.

@@ -1,0 +1,20 @@
+SHOP FLOOR ROUTER / TRAVELER — SCANNED OCR CAPTURE
+Document ID: TRV-2190-01
+Work Order: WO-2026-3995
+Lot Number: L26-1102
+Part Number: SFT-2190
+Revision: D
+Material: 4140 Pre-Hardened Steel (28-32 HRC)
+Machine: Mazak Integrex i-200S (Cell 05)
+Operation: OP10/OP20 Complete
+Author: A. Nguyen (QA)
+Date: 2026-03-04
+Planned Cycle Time: 18.0 min
+Actual Run Time: 19.4 min
+Setup Time: 62 min
+Good Qty: 25
+Scrap Qty: 0
+
+INSPECTION SUMMARY:
+All 25 shafts passed Mahr air-gage check on rear bearing journal: average 1.4998", max cylindricity 0.00014" TIR (spec 0.0002").
+Wiper cermet T03 at 720 SFM / 0.0035 IPR held 8 Ra finish across entire 25-piece lot on a single insert corner.

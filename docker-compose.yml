@@ -1,0 +1,62 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/en101.db}
+      CHROMA_PERSIST_DIR: /app/data/chroma
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-en101_engineering_records}
+      CHROMA_HOST: ${CHROMA_HOST:-}
+      CHROMA_PORT: ${CHROMA_PORT:-8001}
+      LLM_MODE: ${LLM_MODE:-grounded}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000
+      AUTO_SEED: "true"
+    volumes:
+      - en101_data:/app/data
+      - ./samples:/app/samples
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_TARGET: http://api:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: en101
+      POSTGRES_PASSWORD: en101
+      POSTGRES_DB: en101
+    ports:
+      - "5432:5432"
+    volumes:
+      - en101_pg:/var/lib/postgresql/data
+
+  chromadb:
+    image: chromadb/chroma:0.6.3
+    profiles: ["chroma"]
+    ports:
+      - "8001:8000"
+    volumes:
+      - en101_chroma:/chroma/chroma
+
+volumes:
+  en101_data:
+  en101_pg:
+  en101_chroma:

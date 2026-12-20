@@ -1,0 +1,19 @@
+SHOP FLOOR ROUTER / TRAVELER — SCANNED OCR CAPTURE
+Document ID: TRV-5520-01
+Work Order: WO-2026-3740
+Lot Number: L26-0955
+Part Number: HSG-5520
+Revision: B
+Material: 7075-T651 Aluminum Plate
+Machine: Makino PS95 (Cell 03)
+Operation: OP10/OP20 High-Speed Pocket & Dowel Ream
+Author: T. Brooks (QA)
+Date: 2026-02-18
+Planned Cycle Time: 12.5 min
+Actual Run Time: 11.8 min
+Setup Time: 30 min
+Good Qty: 40
+Scrap Qty: 0
+
+NOTES:
+Fastest batch run to date: 11.8 min/pc actual (-0.7 min under standard). Flatness held 0.0008" across 8.5" span with vacuum pallet + 18 ft-lbs toe-clamp limit.

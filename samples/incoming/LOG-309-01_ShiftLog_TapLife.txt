@@ -1,0 +1,14 @@
+HANDWRITTEN SHIFT TURNOVER LOG (OCR TRANSCRIPT)
+Document ID: LOG-309-01
+Part Number: VLV-309
+Revision: A
+Material: Duplex 2205 Stainless Steel
+Machine: Okuma Genos M560-V (Cell 04)
+Operation: OP10 1/2-14 NPT Rigid Tap
+Author: M. Alverez (2nd Shift)
+Date: 2026-03-17
+Actual Run Time: 33.5 min
+
+SHIFT HANDOVER NOTES:
+Switched to neat sulfurized tapping paste brushed directly on T12 before each NPT hole. Spindle torque dropped from 62% to 41% and tap lasted 28 bodies without thread tearing.
+Keep 115 RPM / 25 SFM — do not speed up!

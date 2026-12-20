@@ -1,0 +1,26 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET
+Document ID: SS-718A-02
+Part Number: 718-A
+Revision: C
+Part Name: High-Pressure Fuel Manifold
+Material: Inconel 718 (AMS 5662, 42 HRC aged)
+Machine: Okuma Genos M560-V (Cell 04)
+Operation: OP20/OP25 Port Milling, CBN Bore & In-Machine Cross-Port Chamfer
+Author: David Chen (Mfg Eng)
+Date: 2026-02-14
+Planned Cycle Time: 49.0 min
+Actual Run Time: 51.0 min
+Setup Time: 70 min
+
+REVISION C CHANGES (ECN-2026-0219):
+Added OP25 automated lollipop chamfer pass (T14) to eliminate internal cross-port burrs.
+Upgraded roughing to SiAlON whisker-reinforced ceramic end mill and finishing to solid CBN boring insert.
+
+TOOLING & FEEDS / SPEEDS:
+- T02 | 1/2" 4-Flute SiAlON Ceramic End Mill (Greenleaf) | Rough Port Faces | 720 SFM | 5500 RPM | 33.0 IPM | 0.0015 IPT | DOC 0.030" | Dry Air Blast Only (NO FLOOD!)
+- T05 | 0.750" Anti-Vibration Boring Bar w/ CBN Insert (CCGW09T304) | Finish Main Port ±0.0004" | 480 SFM | 2445 RPM | 7.3 IPM | 0.0030 IPR | DOC 0.008" | Flood Coolant 9.5% Brix
+- T08 | 0.3125" Solid Carbide Coolant-Thru Drill (TiSiN) | Cross-Port Galleries | 60 SFM | 735 RPM | 2.2 IPM | 0.0030 IPR | Peck 0.045" | 1000 PSI TSC
+- T14 | 0.250" 6-Flute Carbide Lollipop Undercut Cutter | OP25 Internal Port Deburr 0.030x45° | 95 SFM | 1450 RPM | 8.7 IPM | 0.0010 IPT | DOC 0.015" | Flood Coolant
+
+CRITICAL SAFETY WARNING:
+T02 ceramic end mill MUST run DRY with compressed air blast only — flood coolant will thermally shock and shatter the ceramic flutes!

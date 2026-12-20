@@ -1,0 +1,21 @@
+ACME PRECISION AEROSPACE — LEGACY CNC SETUP SHEET
+Document ID: SS-718A-01
+Part Number: 718-A
+Revision: B
+Part Name: High-Pressure Fuel Manifold
+Material: Inconel 718 (AMS 5662)
+Machine: Okuma Genos M560-V (Cell 04)
+Operation: OP20 Port Milling & Main Bore
+Author: D. Chen (1st Shift)
+Date: 2025-05-19
+Planned Cycle Time: 58.0 min
+Actual Run Time: 64.0 min
+Setup Time: 90 min
+
+TOOLING & FEEDS / SPEEDS:
+- T02 | 1/2" 6-Flute AlCrN Carbide End Mill | Rough Port Faces | 85 SFM | 650 RPM | 7.8 IPM | 0.0020 IPT | DOC 0.045" | Flood Coolant 9% Brix
+- T05 | 0.750" Indexable Carbide Boring Bar (CNMG322-MR) | Finish Main Port | 110 SFM | 560 RPM | 3.4 IPM | 0.0060 IPR | DOC 0.015" | High-Pressure Flood
+- T08 | 0.3125" Solid Carbide Coolant-Thru Drill | Cross-Port Galleries | 55 SFM | 670 RPM | 2.0 IPM | 0.0030 IPR | Peck 0.050" | 1000 PSI TSC
+
+NOTES:
+Carbide roughing on Inconel 718 experienced rapid notch wear after 6 pieces. Heavy exit burrs inside cross-port intersections required 18 minutes of manual hand deburring per manifold. Superseded by Rev C (ECN-2026-0219).

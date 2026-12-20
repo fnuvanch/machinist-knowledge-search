@@ -1,0 +1,27 @@
+ACME PRECISION AEROSPACE — LEGACY CNC SETUP SHEET (SCANNED ARCHIVE)
+Document ID: SS-402B-01
+Part Number: 402-B
+Revision: A
+Part Name: Titanium Hydraulic Actuator Block
+Material: Ti-6Al-4V Grade 5 Titanium
+Machine: Haas UMC-750 (Cell 02)
+Operation: OP20 Main Pocket & Spool Bore
+Author: R. Kowalski (1st Shift)
+Date: 2024-08-14
+Planned Cycle Time: 48.0 min
+Actual Run Time: 54.0 min
+Setup Time: 75 min
+
+FIXTURING & DATUM:
+Kurt D688 vise on 5-axis trunnion, soft aluminum jaws bored 0.250" deep.
+G54 X0 Y0 center of boss, Z0 top face of raw billet.
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | 3/4" 4-Flute TiAlN Carbide End Mill | Rough Main Pocket | 210 SFM | 1070 RPM | 11.5 IPM | 0.0027 IPT | DOC 0.125" | Flood Coolant 300 PSI
+- T04 | 1/2" 4-Flute Carbide End Mill | Finish Pocket & Bore | 220 SFM | 1680 RPM | 13.4 IPM | 0.0020 IPT | DOC 0.040" | Flood Coolant 300 PSI
+- T09 | 0.250" Carbide Spot & Drill | Mounting Holes | 110 SFM | 1680 RPM | 4.2 IPM | 0.0012 IPT | Peck 0.080" | Flood Coolant
+
+SHOP NOTES:
+Mild harmonic chatter observed at 220 SFM on T04 when finishing 1.85" deep pocket wall.
+Tool life on T04 averaged only 12-14 parts before edge chipping caused +0.0008" bore taper.
+Recommend switching to 5-flute variable-helix AlTiN end mill and lower SFM for Rev B.

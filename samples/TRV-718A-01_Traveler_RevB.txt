@@ -1,0 +1,19 @@
+SHOP FLOOR ROUTER / TRAVELER — SCANNED OCR CAPTURE
+Document ID: TRV-718A-01
+Work Order: WO-2025-8821
+Lot Number: L25-7741
+Part Number: 718-A
+Revision: B
+Material: Inconel 718 (AMS 5662)
+Machine: Okuma Genos M560-V (Cell 04)
+Operation: OP20 Port Milling & Main Bore
+Author: K. Patel (QA)
+Date: 2025-09-12
+Planned Cycle Time: 58.0 min
+Actual Run Time: 64.5 min
+Setup Time: 95 min
+Good Qty: 9
+Scrap Qty: 1
+
+NOTES:
+1 piece scrapped on bore #3 due to T05 carbide insert fracture at part #7. Manual cross-port deburring added 19 min offline per part. Triggered ECN-2026-0219 to move to Rev C setup sheet SS-718A-02.

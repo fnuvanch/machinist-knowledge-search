@@ -1,0 +1,24 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET
+Document ID: SS-5520-01
+Part Number: HSG-5520
+Revision: B
+Part Name: Avionics Gimbal Housing
+Material: 7075-T651 Aluminum Plate
+Machine: Makino PS95 14k RPM VMC (Cell 03)
+Operation: OP10/OP20 High-Speed Pocket & Thin-Wall Rib Finish
+Author: David Chen (Mfg Eng)
+Date: 2025-11-28
+Planned Cycle Time: 12.5 min
+Actual Run Time: 11.8 min
+Setup Time: 35 min
+
+FIXTURING:
+Dedicated Pierson vacuum pallet + 4 toe clamps at 18 ft-lbs max (do NOT over-torque or 0.045" floor bows +0.003" after unclamping).
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | 1/2" 3-Flute ZrN-Coated Polished Carbide End Mill | Adaptive Pocket Rough | 1100 SFM | 8400 RPM | 125.0 IPM | 0.0050 IPT | DOC 0.750" / RDOC 0.075" | MQL Air-Oil Mist
+- T04 | 3/8" 3-Flute Uncoated Polished Carbide End Mill | Finish Thin Walls (0.045") | 1200 SFM | 12200 RPM | 110.0 IPM | 0.0030 IPT | DOC 0.250" / RDOC 0.008" | MQL Air-Oil Mist
+- T09 | 0.2500" Carbide Chucking Reamer | Datum-B Dowel Bore ±0.0003" | 250 SFM | 3820 RPM | 22.9 IPM | 0.0060 IPR | Flood Coolant
+
+SHOP NOTES:
+Always rough both sides before final skim on thin floor to relieve 7075-T651 residual plate stress.

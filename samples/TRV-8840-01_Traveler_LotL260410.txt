@@ -1,0 +1,21 @@
+SHOP FLOOR ROUTER / TRAVELER — SCANNED OCR CAPTURE
+Document ID: TRV-8840-01
+Work Order: WO-2026-2910
+Lot Number: L26-0410
+Part Number: IMP-8840
+Revision: B
+Material: 17-4PH Stainless Steel (H900)
+Machine: DMG MORI DMU 50 3rd Gen (Cell 01)
+Operation: OP30 5-Axis Impeller Blades
+Author: H. Lindqvist (QA)
+Date: 2026-01-11
+Planned Cycle Time: 88.0 min
+Actual Run Time: 92.5 min
+Setup Time: 115 min
+Good Qty: 5
+Scrap Qty: 0
+
+INSPECTION & RUN LOG:
+5-piece flight-hardware lot completed with zero NCRs.
+CMM Zeiss Calypso blade profile scan: max deviation +0.0007" / -0.0005" (tolerance ±0.0015").
+Actual cycle ran 4.5 min over standard due to mandatory tool-breakage laser check between every 2 channels.

@@ -1,0 +1,25 @@
+ACME PRECISION AEROSPACE — PRODUCTION CNC SETUP SHEET
+Document ID: SS-2190-02
+Part Number: SFT-2190
+Revision: D
+Part Name: Precision Servo Spindle Shaft
+Material: 4140 Pre-Hardened Steel (28-32 HRC)
+Machine: Mazak Integrex i-200S (Cell 05)
+Operation: OP10/OP20 Precision Journal Turn & Live-Tool Keyway
+Author: Elena Rostova, PE
+Date: 2026-02-26
+Planned Cycle Time: 18.0 min
+Actual Run Time: 19.4 min
+Setup Time: 60 min
+
+REVISION D CHANGES (ECN-2026-0305):
+Rear bearing journal tightened to 1.5000" +0.0000/-0.0004" with 0.0002" cylindricity TIR.
+Mandatory SMW-Autoblok hydraulic steady rest engaged at Z-6.500" before finish journal passes.
+
+TOOLING & FEEDS / SPEEDS:
+- T01 | CNMG432-PM Carbide Turning Insert (GC4425) | OD Rough Turn | 600 SFM | 1530 RPM | 0.011 IPR | DOC 0.090" | Flood Coolant
+- T03 | DCMT32.51-PF Wiper Cermet Insert (T1500A) | Finish Bearing Journals (2 Spring Passes) | 720 SFM | 1835 RPM | 0.0035 IPR | DOC 0.008" | Flood Coolant
+- T10 | 3/8" 5-Flute AlTiN Carbide End Mill (Live Tooling) | Mill Drive Keyway | 340 SFM | 3460 RPM | 20.8 IPM | 0.0012 IPT | DOC 0.050" | Flood Coolant
+
+CRITICAL REQUIREMENT:
+Run 20-minute Mazak spindle thermal warmup macro (O9001) prior to first part after idle > 4 hours.
