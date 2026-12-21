@@ -204,13 +204,34 @@ def _extract_key_findings(text: str) -> list[str]:
         "work-harden",
         "work hardening",
     ]
+    header_prefixes = (
+        "document id:",
+        "doc id:",
+        "part number:",
+        "part name:",
+        "revision:",
+        "material:",
+        "machine:",
+        "operation:",
+        "work order:",
+        "lot number:",
+        "author:",
+        "date:",
+        "planned cycle time:",
+        "actual run time:",
+        "setup time:",
+        "good qty:",
+        "scrap qty:",
+    )
     for line in text.splitlines():
         clean = line.strip().lstrip("-* ").strip('"')
         if len(clean) < 25 or len(clean) > 260:
             continue
+        low = clean.lower()
+        if low.startswith(header_prefixes):
+            continue
         if ":" in clean[:24] and clean.split(":")[0].isupper():
             continue
-        low = clean.lower()
         if any(k in low for k in keywords):
             if clean not in findings:
                 findings.append(clean)

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/screenshots/machinist-search.png" alt="EN-101 Machinist Knowledge Search: Part #402-B titanium feeds and speeds with inline citations and docked Evidence Inspector" />
+</p>
+
 <h1 align="center">EN-101</h1>
 
 <p align="center">
@@ -11,12 +15,13 @@
 
 <p align="center">
   <a href="#the-shop-problem">Shop problem</a> ·
+  <a href="#product-ui">Product UI</a> ·
   <a href="#core-capabilities">Capabilities</a> ·
+  <a href="DESIGN.md">DESIGN.md</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#seed-data">Seed data (18 records)</a> ·
   <a href="#run-locally">Run locally</a> ·
-  <a href="#docker-compose">Docker Compose</a> ·
-  <a href="#api-overview">API</a>
+  <a href="#docker-compose">Docker Compose</a>
 </p>
 
 ## The shop problem
@@ -27,6 +32,20 @@ Decades of machining tribal knowledge—what SFM actually stopped titanium pocke
 1. **Dual-store ingestion** parses legacy manufacturing artifacts into normalized relational records (`PartMaster`, `EngineeringDocument`, `ToolingRecord`) and semantic **ChromaDB** chunks.
 2. **Context-aware machinist RAG** answers shop-floor questions with clickable inline citations (`[SS-402B-02]`), extracted cutting parameters, actual vs. planned run times, and live superseded-revision warnings.
 3. **Revision Guard** links engineering records directly to a live **Production Orders** table—when a part's revision bumps (e.g., `402-B` Rev B → Rev C), outdated shop orders are automatically locked (`BLOCKED_REV_MISMATCH`) and return `HTTP 409 Conflict` on floor release until acknowledged and signed off.
+
+## Product UI
+
+Built on a **3-zone master-detail shell** (see [`DESIGN.md`](DESIGN.md)): fixed left rail with white-label customer theming (`Acme Aerospace`, `Current Tools`, `Granite Flow Controls`), center operational workspace, and a sticky right-hand **Evidence Inspector** displaying extracted tooling and raw OCR transcripts side-by-side.
+
+<p align="center">
+  <img src="docs/screenshots/machinist-search.png" alt="Machinist Knowledge Search with grounded titanium feeds and speeds and docked Evidence Inspector" width="49%" />
+  <img src="docs/screenshots/revision-guard.png" alt="Revision Guard blocking outdated production orders with HTTP 409 release lock and live superseded status" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/knowledge-archive.png" alt="Engineering Knowledge Archive with sticky side-by-side Evidence Inspector on handwritten shift log" width="49%" />
+  <img src="docs/screenshots/ingest-records.png" alt="Dual-store Document Ingestion Pipeline writing SQL tooling rows and ChromaDB vectors" width="49%" />
+</p>
 
 ## Core capabilities
 

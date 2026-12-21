@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api";
-import { EvidenceDrawer } from "./components/EvidenceDrawer";
 import { Layout } from "./components/Layout";
 import { ArchivePage } from "./pages/ArchivePage";
 import { IngestPage } from "./pages/IngestPage";
@@ -19,9 +18,12 @@ export default function App() {
   const [parts, setParts] = useState<PartMaster[]>([]);
   const [orders, setOrders] = useState<ProductionOrder[]>([]);
   const [alerts, setAlerts] = useState<RevisionAlert[]>([]);
-  const [inspectDocCode, setInspectDocCode] = useState<string | null>(null);
+  const [activeDocCode, setActiveDocCode] = useState<string | null>("SS-402B-02");
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [resetEpoch, setResetEpoch] = useState(0);
   const [resetting, setResetting] = useState(false);
+  const [bumping, setBumping] = useState(false);
 
   const refreshAll = useCallback(async () => {
     const [sum, pts, ords, alts] = await Promise.all([
@@ -41,18 +43,52 @@ export default function App() {
     void refreshAll();
   }, [refreshAll]);
 
+  const handleSelectDoc = useCallback((docCode: string, openMobile = false) => {
+    setActiveDocCode(docCode);
+    if (openMobile) setMobileInspectorOpen(true);
+  }, []);
+
+  async function handleQuickBump402B() {
+    setBumping(true);
+    try {
+      await api.bumpRevision("402-B", {
+        new_revision: "C",
+        ecn_number: "ECN-2026-0412",
+        change_summary:
+          "Enlarged pocket corner fillet R0.125 -> R0.188 to eliminate fatigue riser; tightened main spool bore concentricity to 0.0003 in TIR.",
+        bumped_by: "Elena Rostova, PE",
+      });
+      await refreshAll();
+    } finally {
+      setBumping(false);
+    }
+  }
+
   async function handleResetDemo() {
     setResetting(true);
     try {
       await api.resetDemo();
       await refreshAll();
+      setActiveDocCode("SS-402B-02");
+      setResetEpoch((e) => e + 1);
     } finally {
       setResetting(false);
     }
   }
 
   return (
-    <Layout summary={summary} onResetDemo={handleResetDemo} resetting={resetting}>
+    <Layout
+      summary={summary}
+      parts={parts}
+      activeDocCode={activeDocCode}
+      refreshKey={refreshKey}
+      mobileInspectorOpen={mobileInspectorOpen}
+      onCloseMobileInspector={() => setMobileInspectorOpen(false)}
+      onQuickBump402B={handleQuickBump402B}
+      onResetDemo={handleResetDemo}
+      bumping={bumping}
+      resetting={resetting}
+    >
       <Routes>
         <Route
           path="/"
@@ -60,7 +96,8 @@ export default function App() {
             <SearchPage
               summary={summary}
               parts={parts}
-              onInspectDoc={setInspectDocCode}
+              activeDocCode={activeDocCode}
+              onSelectDoc={handleSelectDoc}
             />
           }
         />
@@ -71,8 +108,9 @@ export default function App() {
               parts={parts}
               orders={orders}
               alerts={alerts}
+              activeDocCode={activeDocCode}
               onRefresh={refreshAll}
-              onInspectDoc={setInspectDocCode}
+              onSelectDoc={handleSelectDoc}
             />
           }
         />
@@ -82,7 +120,8 @@ export default function App() {
             <ArchivePage
               parts={parts}
               refreshKey={refreshKey}
-              onInspectDoc={setInspectDocCode}
+              activeDocCode={activeDocCode}
+              onSelectDoc={handleSelectDoc}
             />
           }
         />
@@ -90,18 +129,14 @@ export default function App() {
           path="/ingest"
           element={
             <IngestPage
+              resetEpoch={resetEpoch}
               onIngested={refreshAll}
-              onInspectDoc={setInspectDocCode}
+              onSelectDoc={handleSelectDoc}
             />
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-
-      <EvidenceDrawer
-        docCode={inspectDocCode}
-        onClose={() => setInspectDocCode(null)}
-      />
     </Layout>
   );
 }

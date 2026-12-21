@@ -2,7 +2,6 @@ import { FormEvent, useState } from "react";
 import {
   AlertOctagon,
   ArrowRight,
-  ArrowUpRight,
   CheckCircle2,
   GitBranch,
   Lock,
@@ -25,84 +24,53 @@ interface RevisionGuardPageProps {
   parts: PartMaster[];
   orders: ProductionOrder[];
   alerts: RevisionAlert[];
+  activeDocCode: string | null;
   onRefresh: () => Promise<void>;
-  onInspectDoc: (docCode: string) => void;
+  onSelectDoc: (docCode: string, openMobile?: boolean) => void;
 }
 
 export function RevisionGuardPage({
   parts,
   orders,
   alerts,
+  activeDocCode,
   onRefresh,
-  onInspectDoc,
+  onSelectDoc,
 }: RevisionGuardPageProps) {
-  const [banner, setBanner] = useState<{
+  const [notice, setNotice] = useState<{
     tone: "good" | "bad" | "warn";
     title: string;
     detail: string;
   } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Revision Bump Modal state
+  // ECN Bump Modal
   const [bumpModalOpen, setBumpModalOpen] = useState(false);
   const [bumpPartNumber, setBumpPartNumber] = useState(parts[0]?.part_number ?? "402-B");
   const [bumpNewRev, setBumpNewRev] = useState("C");
   const [bumpEcn, setBumpEcn] = useState("ECN-2026-0412");
   const [bumpSummary, setBumpSummary] = useState(
-    "Enlarged internal pocket fillet R0.125 -> R0.188 and tightened spool bore concentricity to 0.0003 in TIR."
+    "Enlarged pocket corner fillet R0.125 -> R0.188 and tightened main spool bore concentricity to 0.0003 in TIR."
   );
   const [bumpBy, setBumpBy] = useState("Elena Rostova, PE");
 
-  // Acknowledge Alert Modal state
+  // Acknowledge Alert Modal
   const [ackAlert, setAckAlert] = useState<RevisionAlert | null>(null);
   const [ackBy, setAckBy] = useState("Marcus Vega (Lead Machinist)");
   const [ackNote, setAckNote] = useState(
-    "Verified ECN changes, updated CNC program and loaded latest Rev setup sheet on machine."
+    "Verified ECN changes, updated CNC program, and staged current setup sheet at work center."
   );
   const [ackAction, setAckAction] = useState<ResolutionAction>("update_to_latest_setup_sheet");
 
-  const part402 = parts.find((p) => p.part_number === "402-B");
   const openAlerts = alerts.filter((a) => a.status === "OPEN");
   const acknowledgedAlerts = alerts.filter((a) => a.status === "ACKNOWLEDGED");
   const blockedOrders = orders.filter((o) => o.release_blocked);
   const releasedOrders = orders.filter((o) => o.status === "RELEASED");
 
-  async function handleQuickBump402B() {
-    setBusyId("quick-402b");
-    setBanner(null);
-    try {
-      const res = await api.bumpRevision("402-B", {
-        new_revision: "C",
-        ecn_number: "ECN-2026-0412",
-        change_summary:
-          "Enlarged pocket corner fillet R0.125 -> R0.188 to eliminate fatigue riser; tightened main spool bore concentricity to 0.0003 in TIR.",
-        bumped_by: "Elena Rostova, PE",
-      });
-      await onRefresh();
-      setBanner({
-        tone: "warn",
-        title: `Revision Guard Triggered: Part #402-B bumped Rev ${res.event.from_revision} → Rev ${res.event.to_revision}`,
-        detail: `${res.flagged_orders.length} active shop order(s) (${res.flagged_orders
-          .map((o) => o.order_number)
-          .join(", ")}) were automatically flagged and BLOCKED from release. Outdated setup sheets (${res.superseded_doc_codes.join(
-          ", "
-        )}) marked superseded in SQL & ChromaDB.`,
-      });
-    } catch (err) {
-      setBanner({
-        tone: "bad",
-        title: "Revision bump failed",
-        detail: err instanceof Error ? err.message : "Unknown error",
-      });
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   async function handleCustomBump(e: FormEvent) {
     e.preventDefault();
     setBusyId("custom-bump");
-    setBanner(null);
+    setNotice(null);
     try {
       const res = await api.bumpRevision(bumpPartNumber, {
         new_revision: bumpNewRev,
@@ -112,15 +80,15 @@ export function RevisionGuardPage({
       });
       setBumpModalOpen(false);
       await onRefresh();
-      setBanner({
+      setNotice({
         tone: "warn",
-        title: `ECN Applied: Part #${res.part.part_number} Rev ${res.event.from_revision} → Rev ${res.event.to_revision}`,
-        detail: `Flagged and blocked ${res.flagged_orders.length} active production order(s). Marked ${res.superseded_doc_codes.length} historical record(s) superseded.`,
+        title: `ECN ${res.event.ecn_number}: Part #${res.part.part_number} Rev ${res.event.from_revision} → Rev ${res.event.to_revision}`,
+        detail: `${res.flagged_orders.length} active shop order(s) automatically placed on Revision Guard hold. ${res.superseded_doc_codes.length} older document(s) marked superseded in SQL & ChromaDB.`,
       });
     } catch (err) {
-      setBanner({
+      setNotice({
         tone: "bad",
-        title: "Could not bump revision",
+        title: "Revision bump rejected",
         detail: err instanceof Error ? err.message : "Unknown error",
       });
     } finally {
@@ -130,24 +98,24 @@ export function RevisionGuardPage({
 
   async function handleAttemptRelease(order: ProductionOrder) {
     setBusyId(`release-${order.id}`);
-    setBanner(null);
+    setNotice(null);
     try {
       const updated = await api.releaseOrder(order.id, "Shop Floor Supervisor");
       await onRefresh();
-      setBanner({
+      setNotice({
         tone: "good",
-        title: `Order ${updated.order_number} Released to Shop Floor`,
-        detail: `Verified setup sheet ${updated.assigned_setup_doc_code} (Rev ${updated.assigned_revision}) matches Part #${updated.part_number} Rev ${updated.current_part_revision}.`,
+        title: `${updated.order_number} released to ${updated.work_center}`,
+        detail: `Setup sheet ${updated.assigned_setup_doc_code} (Rev ${updated.assigned_revision}) verified against Part #${updated.part_number} Rev ${updated.current_part_revision}.`,
       });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setBanner({
+        setNotice({
           tone: "bad",
-          title: `HTTP 409 · Release Hard-Blocked by Revision Guard (${order.order_number})`,
+          title: `HTTP 409 Conflict · Release Blocked by Revision Guard (${order.order_number})`,
           detail: err.message,
         });
       } else {
-        setBanner({
+        setNotice({
           tone: "bad",
           title: "Release error",
           detail: err instanceof Error ? err.message : "Unknown error",
@@ -162,7 +130,7 @@ export function RevisionGuardPage({
     e.preventDefault();
     if (!ackAlert) return;
     setBusyId(`ack-${ackAlert.id}`);
-    setBanner(null);
+    setNotice(null);
     try {
       const res = await api.acknowledgeAlert(ackAlert.id, {
         acknowledged_by: ackBy,
@@ -171,15 +139,15 @@ export function RevisionGuardPage({
       });
       setAckAlert(null);
       await onRefresh();
-      setBanner({
+      setNotice({
         tone: "good",
-        title: `Alert Acknowledged & Hold Cleared for ${res.order.order_number}`,
-        detail: `Signed off by ${res.alert.acknowledged_by}. Order is now ${res.order.status} (Setup: ${res.order.assigned_setup_doc_code} Rev ${res.order.assigned_revision}) and ready for shop-floor release.`,
+        title: `Hold Cleared · ${res.order.order_number} ready for floor release`,
+        detail: `Signed off by ${res.alert.acknowledged_by}. Assigned setup updated to ${res.order.assigned_setup_doc_code} (Rev ${res.order.assigned_revision}).`,
       });
     } catch (err) {
-      setBanner({
+      setNotice({
         tone: "bad",
-        title: "Acknowledgement failed",
+        title: "Sign-off failed",
         detail: err instanceof Error ? err.message : "Unknown error",
       });
     } finally {
@@ -189,250 +157,222 @@ export function RevisionGuardPage({
 
   function openBumpForPart(part: PartMaster) {
     const nextChar =
-      part.current_revision.length === 1 && part.current_revision >= "A" && part.current_revision < "Z"
+      part.current_revision.length === 1 &&
+      part.current_revision >= "A" &&
+      part.current_revision < "Z"
         ? String.fromCharCode(part.current_revision.charCodeAt(0) + 1)
         : `${part.current_revision}2`;
     setBumpPartNumber(part.part_number);
     setBumpNewRev(nextChar);
-    setBumpEcn(`ECN-2026-${Math.floor(400 + Math.random() * 500)}`);
+    setBumpEcn(`ECN-2026-${Math.floor(410 + Math.random() * 500)}`);
     setBumpModalOpen(true);
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="micro">Automated ECN Interlock</div>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-ink sm:text-3xl">
-            Revision Guard &amp; Live Production Orders
+          <span className="provenance">REVISION GUARD INTERLOCK · ERP PRODUCTION ORDERS</span>
+          <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink">
+            Revision Guard &amp; Shop Orders
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            Links engineering setup sheets to live shop orders. Bumping a part revision
-            automatically locks outdated orders and blocks floor release until acknowledged.
+          <p className="mt-0.5 text-xs text-muted">
+            Bumping a part revision sweeps active shop orders, locks outdated setup sheets, and
+            blocks release (HTTP 409) until signed off.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => {
-            if (parts[0]) openBumpForPart(parts[0]);
+            const target = parts.find((p) => p.part_number === "402-B") ?? parts[0];
+            if (target) openBumpForPart(target);
             else setBumpModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-control bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover shadow-raise transition"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
         >
-          <GitBranch className="h-4 w-4" />
-          Bump Part Revision (ECN)
+          <GitBranch className="h-3.5 w-3.5" />
+          Issue ECN Revision Bump
         </button>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-card border border-line bg-surface p-4 shadow-raise">
+      {/* Unified Hairline KPI Strip */}
+      <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-4 py-3">
           <div className="micro">Active Shop Orders</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular text-ink">
+          <div className="mt-1 font-mono text-xl font-semibold tabular text-ink">
             {orders.length}
           </div>
+          <div className="text-[11px] text-muted">Across 5 work centers</div>
         </div>
-        <div className="rounded-card border border-bad/30 bg-bad-soft/40 p-4 shadow-raise">
-          <div className="micro text-bad">Blocked by Rev Guard</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular text-bad">
+        <div className={`px-4 py-3 ${blockedOrders.length > 0 ? "bg-red-50/60" : ""}`}>
+          <div className="micro text-red-800">Release Blocked</div>
+          <div className="mt-1 font-mono text-xl font-semibold tabular text-red-700">
             {blockedOrders.length}
           </div>
+          <div className="text-[11px] text-red-800/80">HTTP 409 lock enforced</div>
         </div>
-        <div className="rounded-card border border-line bg-surface p-4 shadow-raise">
+        <div className="px-4 py-3">
           <div className="micro">Open ECN Alerts</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular text-warn">
+          <div className="mt-1 font-mono text-xl font-semibold tabular text-amber-800">
             {openAlerts.length}
           </div>
+          <div className="text-[11px] text-muted">{acknowledgedAlerts.length} signed off</div>
         </div>
-        <div className="rounded-card border border-line bg-surface p-4 shadow-raise">
+        <div className="px-4 py-3">
           <div className="micro">Cleared &amp; Released</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular text-good">
+          <div className="mt-1 font-mono text-xl font-semibold tabular text-emerald-700">
             {releasedOrders.length}
           </div>
+          <div className="text-[11px] text-muted">Verified current Rev</div>
         </div>
       </div>
 
-      {/* One-Click Demo Scenario Banner for Part #402-B Rev B -> Rev C */}
-      {part402 && part402.current_revision === "B" && (
-        <div className="flex flex-col gap-3 rounded-card border border-accent/30 bg-accent-soft/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" />
-            <div>
-              <div className="text-sm font-semibold text-accent-ink">
-                Interactive Demo: Bump Part #402-B (Titanium Actuator Block) from Rev B → Rev C
-              </div>
-              <p className="mt-0.5 text-xs text-secondary">
-                Currently <strong>WO-2026-4102</strong> and <strong>WO-2026-4118</strong> are active
-                on <span className="font-mono">SS-402B-02 (Rev B)</span>. Trigger ECN-2026-0412 to
-                watch Revision Guard lock both orders in real time.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={busyId === "quick-402b"}
-            onClick={handleQuickBump402B}
-            className="inline-flex shrink-0 items-center gap-2 rounded-control bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
-          >
-            <GitBranch className="h-3.5 w-3.5" />
-            {busyId === "quick-402b" ? "Applying ECN..." : "Simulate Rev B → Rev C Bump"}
-          </button>
-        </div>
-      )}
-
-      {/* Action Feedback Banner */}
-      {banner && (
+      {/* Operation Feedback Notice */}
+      {notice && (
         <div
-          className={`flex items-start justify-between gap-3 rounded-card border p-4 text-sm ${
-            banner.tone === "bad"
-              ? "border-bad/40 bg-bad-soft text-bad"
-              : banner.tone === "warn"
-              ? "border-warn/40 bg-warn-soft text-warn"
-              : "border-good/40 bg-good-soft text-good"
+          className={`flex items-start justify-between gap-3 rounded-card border px-4 py-3 text-xs ${
+            notice.tone === "bad"
+              ? "border-red-200 bg-red-50 text-red-900"
+              : notice.tone === "warn"
+              ? "border-amber-200 bg-amber-50 text-amber-900"
+              : "border-emerald-200 bg-emerald-50 text-emerald-900"
           }`}
         >
-          <div className="flex items-start gap-2.5">
-            {banner.tone === "bad" ? (
+          <div className="flex items-start gap-2">
+            {notice.tone === "bad" ? (
               <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0" />
-            ) : banner.tone === "warn" ? (
+            ) : notice.tone === "warn" ? (
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
             ) : (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             )}
             <div>
-              <div className="font-semibold">{banner.title}</div>
-              <div className="mt-0.5 text-xs leading-relaxed">{banner.detail}</div>
+              <div className="font-semibold">{notice.title}</div>
+              <div className="mt-0.5 leading-relaxed">{notice.detail}</div>
             </div>
           </div>
           <button
-            onClick={() => setBanner(null)}
-            className="rounded p-1 opacity-70 hover:opacity-100"
-            aria-label="Dismiss alert"
+            type="button"
+            onClick={() => setNotice(null)}
+            className="rounded p-0.5 opacity-70 hover:opacity-100"
+            aria-label="Dismiss"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
       {/* Live Production Orders Table */}
-      <div className="rounded-card border border-line bg-surface shadow-raise overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line bg-rail px-5 py-3.5">
-          <div>
-            <h2 className="text-sm font-semibold text-ink">
-              Live Production Orders (Mock ERP / MES Feed)
-            </h2>
-            <p className="text-xs text-muted">
-              Orders with mismatched revisions return HTTP 409 Conflict on release until cleared.
-            </p>
-          </div>
-          <span className="micro">{orders.length} orders tracked</span>
+      <section className="overflow-hidden rounded-card border border-line bg-surface">
+        <div className="flex items-center justify-between border-b border-line bg-subtle/60 px-5 py-2.5">
+          <h2 className="text-xs font-semibold text-ink">Production Orders Queue</h2>
+          <span className="provenance">SELECT ORDER TO INSPECT ASSIGNED SETUP SHEET</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-line bg-raised text-[11px] uppercase tracking-wider text-muted">
+            <thead className="border-b border-line bg-subtle text-[10px] uppercase tracking-wider text-muted">
               <tr>
-                <th className="px-4 py-3">Work Order</th>
-                <th className="px-4 py-3">Part &amp; Material</th>
-                <th className="px-4 py-3">Work Center &amp; Qty</th>
-                <th className="px-4 py-3">Assigned Setup Sheet</th>
-                <th className="px-4 py-3">Rev Check</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Release Gate</th>
+                <th className="px-3 py-2.5">Order</th>
+                <th className="px-2.5 py-2.5">Part &amp; Cell</th>
+                <th className="px-2.5 py-2.5">Setup &amp; Rev</th>
+                <th className="px-2.5 py-2.5">Status</th>
+                <th className="px-3 py-2.5 text-right">Gate Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {orders.map((order) => {
-                const matchingAlert = openAlerts.find(
-                  (a) => a.production_order_id === order.id
-                );
+                const openAlert = openAlerts.find((a) => a.production_order_id === order.id);
+                const selected =
+                  Boolean(order.assigned_setup_doc_code) &&
+                  activeDocCode === order.assigned_setup_doc_code;
                 return (
                   <tr
                     key={order.id}
-                    className={
-                      order.release_blocked ? "bg-bad-soft/25" : "hover:bg-raised/60"
-                    }
+                    onClick={() => {
+                      if (order.assigned_setup_doc_code) {
+                        onSelectDoc(order.assigned_setup_doc_code, false);
+                      }
+                    }}
+                    className={`cursor-pointer transition-colors ${
+                      selected
+                        ? "border-l-[3px] border-l-brand bg-brand-soft/40"
+                        : order.release_blocked
+                        ? "bg-red-50/35 hover:bg-red-50/60"
+                        : "hover:bg-subtle"
+                    }`}
                   >
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="font-mono font-semibold text-ink">
-                        {order.order_number}
-                      </div>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <div className="font-mono font-semibold text-ink">{order.order_number}</div>
                       <div className="text-[11px] text-muted">
-                        Due {order.due_date} · {order.operator}
+                        {order.quantity} pcs · {order.due_date}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-3">
                       <div className="font-mono font-semibold text-ink">
                         Part #{order.part_number}
                       </div>
-                      <div className="text-[11px] text-muted">{order.part_name}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-secondary">{order.work_center}</div>
-                      <div className="font-mono text-[11px] text-muted tabular">
-                        {order.quantity} pcs · {order.priority}
+                      <div className="text-[11px] text-muted leading-snug">
+                        {order.work_center} · {order.operator}
                       </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      {order.assigned_setup_doc_code ? (
-                        <button
-                          type="button"
-                          onClick={() => onInspectDoc(order.assigned_setup_doc_code)}
-                          className="inline-flex items-center gap-1 font-mono font-semibold text-accent-ink hover:underline"
-                        >
-                          {order.assigned_setup_doc_code}
-                          <ArrowUpRight className="h-3 w-3" />
-                        </button>
-                      ) : (
-                        <span className="text-muted">Unassigned</span>
-                      )}
+                    <td className="px-2.5 py-3 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (order.assigned_setup_doc_code) {
+                            onSelectDoc(order.assigned_setup_doc_code, true);
+                          }
+                        }}
+                        className="block font-mono font-semibold text-brand-text hover:underline"
+                      >
+                        {order.assigned_setup_doc_code || "Unassigned"}
+                      </button>
+                      <div className="mt-1">
+                        {order.revision_mismatch ? (
+                          <span className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-red-800">
+                            Rev {order.assigned_revision}
+                            <ArrowRight className="h-2.5 w-2.5" />
+                            Rev {order.current_part_revision}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-medium text-emerald-800">
+                            <ShieldCheck className="h-3 w-3 text-emerald-600" />
+                            Rev {order.assigned_revision} OK
+                          </span>
+                        )}
+                      </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      {order.revision_mismatch ? (
-                        <div className="inline-flex items-center gap-1 rounded bg-bad-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-bad">
-                          Rev {order.assigned_revision}
-                          <ArrowRight className="h-3 w-3" />
-                          Rev {order.current_part_revision}
-                        </div>
-                      ) : (
-                        <div className="inline-flex items-center gap-1 rounded bg-good-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-good">
-                          <ShieldCheck className="h-3 w-3" />
-                          Rev {order.assigned_revision} OK
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-2.5 py-3 whitespace-nowrap">
                       <OrderStatusBadge status={order.status} />
-                      {order.release_blocked && order.blocked_reason && (
-                        <div className="mt-1 max-w-[240px] truncate text-[11px] text-bad">
-                          {order.blocked_reason}
-                        </div>
-                      )}
                     </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        {order.release_blocked && matchingAlert && (
+                    <td
+                      className="px-3 py-3 text-right whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="inline-flex items-center gap-1.5">
+                        {order.release_blocked && openAlert && (
                           <button
                             type="button"
-                            onClick={() => setAckAlert(matchingAlert)}
-                            className="inline-flex items-center gap-1 rounded-control bg-bad px-2.5 py-1.5 text-[11px] font-semibold text-white hover:opacity-90"
+                            onClick={() => setAckAlert(openAlert)}
+                            className="inline-flex items-center gap-1 rounded-control bg-red-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-800"
                           >
                             <Unlock className="h-3 w-3" />
-                            Acknowledge
+                            Sign Off
                           </button>
                         )}
-
                         {order.status !== "RELEASED" && order.status !== "COMPLETED" && (
                           <button
                             type="button"
                             disabled={busyId === `release-${order.id}`}
                             onClick={() => handleAttemptRelease(order)}
-                            className={`inline-flex items-center gap-1 rounded-control px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                            className={`inline-flex items-center gap-1 rounded-control px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                               order.release_blocked
-                                ? "border border-bad/40 bg-surface text-bad hover:bg-bad-soft"
-                                : "bg-good text-white hover:opacity-90"
+                                ? "border border-red-300 bg-surface text-red-800 hover:bg-red-50"
+                                : "bg-emerald-700 text-white hover:bg-emerald-800"
                             }`}
                           >
                             {order.release_blocked ? (
@@ -456,92 +396,89 @@ export function RevisionGuardPage({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* Bottom Split: Part Revision Masters + Alert Audit Trail */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Part Revision Control Table */}
-        <div className="rounded-card border border-line bg-surface shadow-raise overflow-hidden">
-          <div className="border-b border-line bg-rail px-5 py-3.5">
-            <h3 className="text-sm font-semibold text-ink">
-              Engineering Part Masters &amp; Active Revisions
-            </h3>
+      {/* Bottom Split: Part Masters + ECN Sign-Off Audit Trail */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="overflow-hidden rounded-card border border-line bg-surface">
+          <div className="border-b border-line bg-subtle/60 px-5 py-2.5">
+            <h3 className="text-xs font-semibold text-ink">Part Revision Masters</h3>
           </div>
           <div className="divide-y divide-line">
             {parts.map((p) => (
               <div
                 key={p.part_number}
-                className="flex items-center justify-between gap-3 px-5 py-3.5 text-xs hover:bg-raised/60"
+                className="flex items-center justify-between gap-3 px-5 py-3 text-xs hover:bg-subtle/60"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-ink">Part #{p.part_number}</span>
-                    <span className="rounded-pill bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-ink">
+                    <span className="font-mono font-semibold text-ink">Part #{p.part_number}</span>
+                    <span className="rounded border border-brand-border bg-brand-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-brand-text">
                       Rev {p.current_revision}
                     </span>
                     {p.blocked_orders_count > 0 && (
-                      <span className="rounded-pill bg-bad-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-bad">
-                        {p.blocked_orders_count} blocked
+                      <span className="rounded border border-red-200 bg-red-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-red-800">
+                        {p.blocked_orders_count} hold
                       </span>
                     )}
                   </div>
-                  <div className="mt-0.5 text-secondary truncate">{p.part_name}</div>
-                  <div className="text-[11px] text-muted">
-                    {p.last_ecn} · {p.document_count} records · {p.active_orders_count} active
-                    orders
+                  <div className="mt-0.5 truncate text-secondary">{p.part_name}</div>
+                  <div className="font-mono text-[10px] text-muted">
+                    {p.last_ecn} · {p.document_count} docs · {p.active_orders_count} orders
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => openBumpForPart(p)}
-                  className="shrink-0 rounded-control border border-line bg-raised px-3 py-1.5 text-xs font-semibold text-secondary hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
+                  className="shrink-0 rounded-control border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-secondary hover:border-brand-border hover:bg-brand-soft hover:text-brand-text"
                 >
                   Bump Rev
                 </button>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Revision Guard Alerts & Audit Log */}
-        <div className="rounded-card border border-line bg-surface shadow-raise overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line bg-rail px-5 py-3.5">
-            <h3 className="text-sm font-semibold text-ink">
-              Revision Guard Alerts &amp; Sign-Off Log
-            </h3>
-            <span className="font-mono text-[11px] text-muted">
-              {openAlerts.length} open · {acknowledgedAlerts.length} signed off
+        <section className="overflow-hidden rounded-card border border-line bg-surface">
+          <div className="flex items-center justify-between border-b border-line bg-subtle/60 px-5 py-2.5">
+            <h3 className="text-xs font-semibold text-ink">ECN Alert &amp; Sign-Off Audit</h3>
+            <span className="provenance">
+              {openAlerts.length} OPEN · {acknowledgedAlerts.length} CLEARED
             </span>
           </div>
-          <div className="divide-y divide-line max-h-[420px] overflow-y-auto">
+          <div className="max-h-[380px] divide-y divide-line overflow-y-auto">
             {alerts.length === 0 && (
               <div className="p-6 text-center text-xs text-muted">
-                No revision mismatch alerts yet. Bump any part revision to trigger Revision Guard.
+                No revision mismatch alerts logged.
               </div>
             )}
             {alerts.map((a) => (
-              <div key={a.id} className="p-4 text-xs space-y-2">
+              <div key={a.id} className="space-y-1.5 px-5 py-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-ink">{a.order_number}</span>
-                    <span className="font-mono text-secondary">Part #{a.part_number}</span>
+                    <span className="font-mono font-semibold text-ink">{a.order_number}</span>
+                    <span className="font-mono text-muted">#{a.part_number}</span>
                     <span
-                      className={`rounded-pill px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
                         a.status === "OPEN"
-                          ? "bg-bad-soft text-bad"
-                          : "bg-good-soft text-good"
+                          ? "border-red-200 bg-red-50 text-red-800"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-800"
                       }`}
                     >
                       {a.status}
                     </span>
                   </div>
-                  <span className="font-mono text-[11px] text-muted">{a.ecn_number}</span>
+                  <span className="font-mono text-[10px] text-muted">{a.ecn_number}</span>
                 </div>
 
                 <div className="text-secondary">
-                  Mismatch: <span className="font-mono font-semibold text-bad">Rev {a.old_revision}</span>{" "}
+                  <span className="font-mono font-semibold text-red-800">
+                    Rev {a.old_revision}
+                  </span>{" "}
                   ({a.outdated_doc_code}) →{" "}
-                  <span className="font-mono font-semibold text-good">Rev {a.new_revision}</span>{" "}
+                  <span className="font-mono font-semibold text-emerald-800">
+                    Rev {a.new_revision}
+                  </span>{" "}
                   {a.latest_doc_code ? `(${a.latest_doc_code})` : ""}
                 </div>
                 <p className="text-[11px] text-muted">{a.change_summary}</p>
@@ -550,64 +487,65 @@ export function RevisionGuardPage({
                   <button
                     type="button"
                     onClick={() => setAckAlert(a)}
-                    className="inline-flex items-center gap-1.5 rounded-control bg-bad px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90"
+                    className="inline-flex items-center gap-1 rounded-control bg-red-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-800"
                   >
                     <Unlock className="h-3 w-3" />
                     Acknowledge &amp; Clear Hold
                   </button>
                 ) : (
-                  <div className="rounded-control border border-good/30 bg-good-soft/50 px-3 py-2 text-[11px] text-good">
-                    <strong>Signed off by {a.acknowledged_by}</strong> ({a.resolution_action}):{" "}
-                    {a.acknowledgement_note}
+                  <div className="rounded-control border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] text-emerald-900">
+                    <strong>{a.acknowledged_by}</strong>: {a.acknowledgement_note}
                   </div>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Modal: Bump Part Revision */}
+      {/* Modal: ECN Revision Bump */}
       {bumpModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="w-full max-w-lg rounded-card border border-line bg-surface p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4">
+          <div className="w-full max-w-lg rounded-card border border-line bg-surface p-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="font-serif text-lg font-semibold text-ink">
-                Issue Engineering Change Notice (Revision Bump)
-              </h3>
+              <div>
+                <div className="provenance">ENGINEERING CHANGE CONTROL</div>
+                <h3 className="mt-0.5 font-serif text-lg font-semibold text-ink">
+                  Issue Revision Bump
+                </h3>
+              </div>
               <button
+                type="button"
                 onClick={() => setBumpModalOpen(false)}
-                className="rounded p-1 text-muted hover:bg-raised hover:text-ink"
+                className="rounded p-1 text-muted hover:bg-subtle hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCustomBump} className="mt-4 space-y-4 text-xs">
+            <form onSubmit={handleCustomBump} className="mt-4 space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1">
                   <span className="micro block">Part Number</span>
                   <select
                     value={bumpPartNumber}
                     onChange={(e) => setBumpPartNumber(e.target.value)}
-                    className="w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink"
+                    className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 text-xs text-ink"
                   >
                     {parts.map((p) => (
                       <option key={p.part_number} value={p.part_number}>
-                        {p.part_number} (Current Rev {p.current_revision})
+                        {p.part_number} (Rev {p.current_revision})
                       </option>
                     ))}
                   </select>
                 </label>
-
                 <label className="space-y-1">
-                  <span className="micro block">New Revision</span>
+                  <span className="micro block">Target Revision</span>
                   <input
                     required
                     value={bumpNewRev}
                     onChange={(e) => setBumpNewRev(e.target.value.toUpperCase())}
-                    placeholder="e.g. C"
-                    className="w-full rounded-control border border-line bg-raised px-3 py-2 font-mono text-sm text-ink"
+                    className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 font-mono text-xs text-ink"
                   />
                 </label>
               </div>
@@ -619,46 +557,45 @@ export function RevisionGuardPage({
                     required
                     value={bumpEcn}
                     onChange={(e) => setBumpEcn(e.target.value)}
-                    className="w-full rounded-control border border-line bg-raised px-3 py-2 font-mono text-sm text-ink"
+                    className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 font-mono text-xs text-ink"
                   />
                 </label>
-
                 <label className="space-y-1">
-                  <span className="micro block">Authorized By</span>
+                  <span className="micro block">Authorizing Engineer</span>
                   <input
                     required
                     value={bumpBy}
                     onChange={(e) => setBumpBy(e.target.value)}
-                    className="w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink"
+                    className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 text-xs text-ink"
                   />
                 </label>
               </div>
 
               <label className="block space-y-1">
-                <span className="micro block">Engineering Change Summary</span>
+                <span className="micro block">Change Summary</span>
                 <textarea
                   required
                   rows={3}
                   value={bumpSummary}
                   onChange={(e) => setBumpSummary(e.target.value)}
-                  className="w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink"
+                  className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 text-xs text-ink"
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 border-t border-line pt-3">
                 <button
                   type="button"
                   onClick={() => setBumpModalOpen(false)}
-                  className="rounded-control border border-line px-4 py-2 text-xs font-semibold text-secondary hover:bg-raised"
+                  className="rounded-control border border-line px-3.5 py-1.5 text-xs font-medium text-secondary hover:bg-subtle"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busyId === "custom-bump"}
-                  className="rounded-control bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                  className="rounded-control bg-brand px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
-                  {busyId === "custom-bump" ? "Running Sweep..." : "Apply ECN & Sweep Shop Orders"}
+                  {busyId === "custom-bump" ? "Sweeping..." : "Apply ECN & Lock Mismatched Orders"}
                 </button>
               </div>
             </form>
@@ -666,87 +603,88 @@ export function RevisionGuardPage({
         </div>
       )}
 
-      {/* Modal: Acknowledge Revision Alert */}
+      {/* Modal: Staged Human-in-the-Loop Sign-Off */}
       {ackAlert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="w-full max-w-lg rounded-card border border-line bg-surface p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4">
+          <div className="w-full max-w-lg rounded-card border border-line bg-surface p-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
-                <div className="micro text-bad">Revision Guard Hold Sign-Off</div>
-                <h3 className="font-serif text-lg font-semibold text-ink">
-                  Acknowledge {ackAlert.order_number} · Part #{ackAlert.part_number}
+                <div className="provenance text-red-800">STAGED REVISION GUARD SIGN-OFF</div>
+                <h3 className="mt-0.5 font-serif text-lg font-semibold text-ink">
+                  {ackAlert.order_number} · Part #{ackAlert.part_number}
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setAckAlert(null)}
-                className="rounded p-1 text-muted hover:bg-raised hover:text-ink"
+                className="rounded p-1 text-muted hover:bg-subtle hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-3 rounded-control border border-bad/30 bg-bad-soft/50 p-3 text-xs text-bad">
-              Order uses <strong>Rev {ackAlert.old_revision}</strong> ({ackAlert.outdated_doc_code})
-              but engineering is now at <strong>Rev {ackAlert.new_revision}</strong> (
-              {ackAlert.ecn_number}). {ackAlert.change_summary}
+            <div className="mt-3 rounded-control border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900">
+              Active order references <strong>Rev {ackAlert.old_revision}</strong> (
+              {ackAlert.outdated_doc_code}) while engineering is at{" "}
+              <strong>Rev {ackAlert.new_revision}</strong> ({ackAlert.ecn_number}).{" "}
+              {ackAlert.change_summary}
             </div>
 
-            <form onSubmit={handleAcknowledgeSubmit} className="mt-4 space-y-4 text-xs">
+            <form onSubmit={handleAcknowledgeSubmit} className="mt-4 space-y-3.5 text-xs">
               <label className="block space-y-1">
-                <span className="micro block">Resolution Action</span>
+                <span className="micro block">Disposition Action</span>
                 <select
                   value={ackAction}
                   onChange={(e) => setAckAction(e.target.value as ResolutionAction)}
-                  className="w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink"
+                  className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 text-xs text-ink"
                 >
                   <option value="update_to_latest_setup_sheet">
-                    Update shop order to Rev {ackAlert.new_revision} setup sheet (
+                    Update order to Rev {ackAlert.new_revision} setup sheet (
                     {ackAlert.latest_doc_code || `Rev ${ackAlert.new_revision}`})
                   </option>
                   <option value="run_under_deviation_ecn">
-                    Run remaining batch under authorized ECN deviation (keep Rev{" "}
-                    {ackAlert.old_revision})
+                    Authorize ECN deviation (finish current lot on Rev {ackAlert.old_revision})
                   </option>
                 </select>
               </label>
 
               <label className="block space-y-1">
-                <span className="micro block">Acknowledged By (Name &amp; Role)</span>
+                <span className="micro block">Signed Off By</span>
                 <input
                   required
                   value={ackBy}
                   onChange={(e) => setAckBy(e.target.value)}
-                  className="w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink"
+                  className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 text-xs text-ink"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="micro block">Shop-Floor Verification Note</span>
+                <span className="micro block">Verification Note</span>
                 <textarea
                   required
                   rows={3}
                   value={ackNote}
                   onChange={(e) => setAckNote(e.target.value)}
-                  className="w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink"
+                  className="w-full rounded-control border border-line bg-subtle px-2.5 py-2 text-xs text-ink"
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 border-t border-line pt-3">
                 <button
                   type="button"
                   onClick={() => setAckAlert(null)}
-                  className="rounded-control border border-line px-4 py-2 text-xs font-semibold text-secondary hover:bg-raised"
+                  className="rounded-control border border-line px-3.5 py-1.5 text-xs font-medium text-secondary hover:bg-subtle"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busyId === `ack-${ackAlert.id}`}
-                  className="rounded-control bg-good px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                  className="rounded-control bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                 >
                   {busyId === `ack-${ackAlert.id}`
-                    ? "Signing Off..."
-                    : "Sign Off & Unlock Order"}
+                    ? "Recording Sign-Off..."
+                    : "Confirm Sign-Off & Unlock"}
                 </button>
               </div>
             </form>
