@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api";
+import type { VerificationStatus } from "./components/EvidenceInspector";
 import { Layout } from "./components/Layout";
 import { ArchivePage } from "./pages/ArchivePage";
 import { IngestPage } from "./pages/IngestPage";
@@ -11,6 +12,7 @@ import type {
   PartMaster,
   ProductionOrder,
   RevisionAlert,
+  SearchResponse,
 } from "./types";
 
 export default function App() {
@@ -19,6 +21,10 @@ export default function App() {
   const [orders, setOrders] = useState<ProductionOrder[]>([]);
   const [alerts, setAlerts] = useState<RevisionAlert[]>([]);
   const [activeDocCode, setActiveDocCode] = useState<string | null>("SS-402B-02");
+  const [latestSearch, setLatestSearch] = useState<SearchResponse | null>(null);
+  const [includeSuperseded, setIncludeSuperseded] = useState(true);
+  const [engineerAuditView, setEngineerAuditView] = useState(true);
+  const [verifications, setVerifications] = useState<Record<string, VerificationStatus>>({});
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [resetEpoch, setResetEpoch] = useState(0);
@@ -48,6 +54,17 @@ export default function App() {
     if (openMobile) setMobileInspectorOpen(true);
   }, []);
 
+  const handleVerifyAnswer = useCallback(
+    (status: VerificationStatus) => {
+      if (!latestSearch) return;
+      setVerifications((prev) => ({
+        ...prev,
+        [latestSearch.query]: status,
+      }));
+    },
+    [latestSearch]
+  );
+
   async function handleQuickBump402B() {
     setBumping(true);
     try {
@@ -70,11 +87,14 @@ export default function App() {
       await api.resetDemo();
       await refreshAll();
       setActiveDocCode("SS-402B-02");
+      setVerifications({});
       setResetEpoch((e) => e + 1);
     } finally {
       setResetting(false);
     }
   }
+
+  const currentVerification = latestSearch ? verifications[latestSearch.query] : undefined;
 
   return (
     <Layout
@@ -82,7 +102,16 @@ export default function App() {
       parts={parts}
       activeDocCode={activeDocCode}
       refreshKey={refreshKey}
+      latestSearch={latestSearch}
+      includeSuperseded={includeSuperseded}
+      onToggleIncludeSuperseded={setIncludeSuperseded}
+      engineerAuditView={engineerAuditView}
+      onToggleEngineerAuditView={setEngineerAuditView}
+      verificationStatus={currentVerification}
+      onVerifyAnswer={handleVerifyAnswer}
+      onSelectDoc={handleSelectDoc}
       mobileInspectorOpen={mobileInspectorOpen}
+      onOpenMobileInspector={() => setMobileInspectorOpen(true)}
       onCloseMobileInspector={() => setMobileInspectorOpen(false)}
       onQuickBump402B={handleQuickBump402B}
       onResetDemo={handleResetDemo}
@@ -97,6 +126,9 @@ export default function App() {
               summary={summary}
               parts={parts}
               activeDocCode={activeDocCode}
+              includeSuperseded={includeSuperseded}
+              onToggleIncludeSuperseded={setIncludeSuperseded}
+              onSearchResult={setLatestSearch}
               onSelectDoc={handleSelectDoc}
             />
           }
@@ -119,8 +151,11 @@ export default function App() {
           element={
             <ArchivePage
               parts={parts}
+              summary={summary}
               refreshKey={refreshKey}
               activeDocCode={activeDocCode}
+              includeSuperseded={includeSuperseded}
+              onToggleIncludeSuperseded={setIncludeSuperseded}
               onSelectDoc={handleSelectDoc}
             />
           }

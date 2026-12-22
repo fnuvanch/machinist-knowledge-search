@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type BrandPresetId = "acme-aerospace" | "current-tools" | "granite-flow";
+export type BrandPresetId = "current-tools" | "granite-flow" | "apex-precision";
 
 export interface BrandPreset {
   id: BrandPresetId;
   name: string;
+  shortName: string;
   initials: string;
   erp: string;
   plantLabel: string;
@@ -17,25 +18,14 @@ export interface BrandPreset {
 
 export const BRAND_PRESETS: readonly BrandPreset[] = [
   {
-    id: "acme-aerospace",
-    name: "Acme Aerospace",
-    initials: "AA",
-    erp: "Teamcenter + Epicor",
-    plantLabel: "Plant 02 · Precision CNC",
-    brand: "#0F5A73",
-    brandHover: "#0A4357",
-    brandSoft: "#E6F2F6",
-    brandBorder: "#B7D9E4",
-    brandText: "#0B465A",
-  },
-  {
     id: "current-tools",
     name: "Current Tools",
+    shortName: "Current Tools",
     initials: "CT",
-    erp: "SAP PP + Windchill",
+    erp: "Windchill + Shop SOPs",
     plantLabel: "Plant 04 · Mill-Turn",
-    brand: "#B45309",
-    brandHover: "#92400E",
+    brand: "#D97706",
+    brandHover: "#B45309",
     brandSoft: "#FEF3C7",
     brandBorder: "#FDE68A",
     brandText: "#92400E",
@@ -43,18 +33,33 @@ export const BRAND_PRESETS: readonly BrandPreset[] = [
   {
     id: "granite-flow",
     name: "Granite Flow Controls",
+    shortName: "Granite Flow",
     initials: "GF",
     erp: "Arena PLM + JobBOSS",
-    plantLabel: "Plant 01 · Valve & Manifold",
-    brand: "#B91C1C",
-    brandHover: "#991B1B",
-    brandSoft: "#FEE2E2",
-    brandBorder: "#FECACA",
-    brandText: "#991B1B",
+    plantLabel: "Plant 02 · Valve & Manifold",
+    brand: "#BE123C",
+    brandHover: "#9F1239",
+    brandSoft: "#FFE4E6",
+    brandBorder: "#FECDD3",
+    brandText: "#9F1239",
+  },
+  {
+    id: "apex-precision",
+    name: "Apex Precision",
+    shortName: "Apex Precision",
+    initials: "AP",
+    erp: "Teamcenter + Shop Travelers",
+    plantLabel: "Plant 07 · 5-Axis CNC",
+    brand: "#1D4ED8",
+    brandHover: "#1E40AF",
+    brandSoft: "#DBEAFE",
+    brandBorder: "#BFDBFE",
+    brandText: "#1E40AF",
   },
 ] as const;
 
-const STORAGE_KEY = "en101:brand-preset";
+export const BRAND_STORAGE_KEY = "en101:brand-preset";
+export const BRAND_CHANGE_EVENT = "en101:brand-change";
 
 export function getBrandPreset(id?: string | null): BrandPreset {
   return BRAND_PRESETS.find((p) => p.id === id) ?? BRAND_PRESETS[0];
@@ -68,31 +73,62 @@ export function applyBrandPreset(preset: BrandPreset): void {
   root.style.setProperty("--brand-soft", preset.brandSoft);
   root.style.setProperty("--brand-border", preset.brandBorder);
   root.style.setProperty("--brand-text", preset.brandText);
+  root.setAttribute("data-brand", preset.id);
 }
 
 export function useBrandTheme() {
-  const [presetId, setPresetId] = useState<BrandPresetId>(() => {
+  const [presetId, setPresetIdState] = useState<BrandPresetId>(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = window.localStorage.getItem(BRAND_STORAGE_KEY);
       return getBrandPreset(saved).id;
     } catch {
-      return "acme-aerospace";
+      return "current-tools";
     }
   });
 
   useEffect(() => {
-    applyBrandPreset(getBrandPreset(presetId));
-  }, [presetId]);
+    const syncFromStorage = () => {
+      try {
+        const stored = window.localStorage.getItem(BRAND_STORAGE_KEY);
+        const resolved = getBrandPreset(stored);
+        setPresetIdState(resolved.id);
+        applyBrandPreset(resolved);
+      } catch {
+        applyBrandPreset(BRAND_PRESETS[0]);
+      }
+    };
+
+    syncFromStorage();
+
+    const handleBrandEvent = (event: Event) => {
+      const custom = event as CustomEvent<{ id?: BrandPresetId }>;
+      const resolved = getBrandPreset(
+        custom.detail?.id ?? window.localStorage.getItem(BRAND_STORAGE_KEY)
+      );
+      setPresetIdState(resolved.id);
+      applyBrandPreset(resolved);
+    };
+
+    window.addEventListener(BRAND_CHANGE_EVENT, handleBrandEvent);
+    window.addEventListener("storage", syncFromStorage);
+    return () => {
+      window.removeEventListener(BRAND_CHANGE_EVENT, handleBrandEvent);
+      window.removeEventListener("storage", syncFromStorage);
+    };
+  }, []);
 
   const setBrandPreset = useCallback((nextId: BrandPresetId) => {
     const resolved = getBrandPreset(nextId);
-    setPresetId(resolved.id);
+    setPresetIdState(resolved.id);
     applyBrandPreset(resolved);
     try {
-      window.localStorage.setItem(STORAGE_KEY, resolved.id);
+      window.localStorage.setItem(BRAND_STORAGE_KEY, resolved.id);
     } catch {
-      // ignore storage errors
+      // Ignore private browsing quota errors
     }
+    window.dispatchEvent(
+      new CustomEvent(BRAND_CHANGE_EVENT, { detail: { id: resolved.id } })
+    );
   }, []);
 
   return {
