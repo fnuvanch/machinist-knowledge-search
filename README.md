@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/screenshots/machinist-search.png" alt="EN-101 Machinist Knowledge Search: Part #402-B titanium feeds and speeds with inline citations and docked Evidence Inspector" />
+  <img src="docs/screenshots/machinist-search.png" alt="Machinist Knowledge Search: Part #402-B titanium feeds and speeds with inline citations and docked Evidence Inspector" />
 </p>
 
-<h1 align="center">EN-101</h1>
+<h1 align="center">Machinist Knowledge Search</h1>
 
 <p align="center">
-  <strong>Engineering Knowledge RAG &amp; Revision Guard</strong><br />
+  <strong>Cited answers from shop records, plus a Revision Guard</strong><br />
   Ingest legacy setup sheets, scanned travelers, and shift logs. Search feeds &amp; speeds with citations. Block outdated shop orders automatically when revisions bump.
 </p>
 
@@ -28,7 +28,7 @@
 
 Decades of machining tribal knowledge—what SFM actually stopped titanium pocket chatter, which shrink-fit holder doubled tool life, why Monday morning spindle warmup prevented `0.00035"` bearing journal drift—live trapped in binders of legacy setup sheets, scanned shop travelers, and handwritten shift turnover logs. Meanwhile, when Engineering bumps a drawing from **Rev B** to **Rev C**, active shop orders often keep running stale setup sheets until bad parts hit CMM inspection.
 
-**EN-101** solves both halves of the loop:
+**Knowledge Search** solves both halves of the loop:
 1. **Dual-store ingestion** parses legacy manufacturing artifacts into normalized relational records (`PartMaster`, `EngineeringDocument`, `ToolingRecord`) and semantic **ChromaDB** chunks.
 2. **Context-aware machinist RAG** answers shop-floor questions with clickable inline citations (`[SS-402B-02]`), extracted cutting parameters, actual vs. planned run times, and live superseded-revision warnings.
 3. **Revision Guard** links engineering records directly to a live **Production Orders** table—when a part's revision bumps (e.g., `402-B` Rev B → Rev C), outdated shop orders are automatically locked (`BLOCKED_REV_MISMATCH`) and return `HTTP 409 Conflict` on floor release until acknowledged and signed off.
@@ -77,7 +77,7 @@ flowchart LR
 ### Repository layout
 
 ```text
-en-101-engineering-knowledge-rag/
+machinist-knowledge-search/
 ├── README.md
 ├── .env.example
 ├── docker-compose.yml
@@ -139,7 +139,7 @@ Two additional un-ingested files in [`samples/incoming/`](samples/incoming/) (`S
 
 ## Demo walkthrough
 
-1. **Machinist Search (`/`)**: Ask *"What feeds and speeds worked best on Part #402-B in titanium?"* → EN-101 cites `[SS-402B-02]` (`165 SFM`, `1260 RPM`, `15.8 IPM`, `1000 PSI TSC`) and `[LOG-402B-01]` (2nd-shift taper fix), while flagging `[SS-402B-01]` as superseded. Click any `[DOC-CODE]` badge to open the **Evidence Drawer**.
+1. **Machinist Search (`/`)**: Ask *"What feeds and speeds worked best on Part #402-B in titanium?"* → Knowledge Search cites `[SS-402B-02]` (`165 SFM`, `1260 RPM`, `15.8 IPM`, `1000 PSI TSC`) and `[LOG-402B-01]` (2nd-shift taper fix), while flagging `[SS-402B-01]` as superseded. Click any `[DOC-CODE]` badge to open the **Evidence Drawer**.
 2. **Revision Guard (`/revision-guard`)**: Click **Simulate Rev B → Rev C Bump** for Part `#402-B`. Both active shop orders (`WO-2026-4102`, `WO-2026-4118`) lock immediately. Click **Test Lock** to observe the real `HTTP 409 Conflict` Revision Guard refusal, then click **Acknowledge** to sign off and **Release** the order to the floor.
 3. **Ingest Records (`/ingest`)**: Load `SS-402B-03_SetupSheet_RevC_ECN.txt` (or upload your own `.txt`/`.pdf`), check **Promote Part Revision & Trigger Revision Guard Sweep**, and inspect the live SQL + ChromaDB extraction report.
 4. **Reset Demo**: Click **Reset 18-Record Demo** in the left rail anytime to restore the clean seeded state.
